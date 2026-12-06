@@ -3,7 +3,7 @@ description: >
   A powerful and extensible Liquid template engine for Dart.
   Supports full Liquid syntax, custom tags and filters, and high-performance parsing and rendering.
 
-version: 2.0.0-wip.2
+version: 2.0.0-wip.3
 
 homepage: https://github.com/kingwill101/liquify
 
@@ -28,7 +28,6 @@ dependencies:
   gato: ^0.0.5+1
   file: ^7.0.1
   args: ^2.7.0
-  logging: ^1.3.0
   web: ^1.1.1
 
 dev_dependencies:

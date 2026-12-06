@@ -1,17 +1,6 @@
 import 'package:liquify/parser.dart';
-import 'package:logging/logging.dart';
 
 import 'block_info.dart';
-
-// Create a logger for this file.
-final Logger logger = Logger('TemplateStructure');
-
-void initLogger() {
-  Logger.root.level = Level.ALL;
-  Logger.root.onRecord.listen((record) {
-    print('${record.level.name}: ${record.time}: ${record.message}');
-  });
-}
 
 /// Cache storage for TemplateStructure using Expando.
 /// This allows caching computed values without modifying the const class.

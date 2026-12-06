@@ -1,3 +1,7 @@
+## 2.0.0-wip.3
+
+- Remove unused dependency on `logging`.
+
 ## 2.0.0-wip.2
 
 - Rebuild the playground in Jaspr with syntax highlighting and shareable workspace links.
