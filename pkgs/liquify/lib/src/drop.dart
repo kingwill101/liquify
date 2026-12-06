@@ -1,5 +1,3 @@
-import 'package:gato/gato.dart' as gato;
-
 extension SymbolExtension on Symbol {
   /// Retrieves the name of the Symbol without the "Symbol(\"" prefix and the trailing "\"".
   ///
@@ -54,9 +52,10 @@ abstract class Drop {
 
   /// Retrieves the value associated with the given [path] from the [attrs] map.
   ///
-  /// This method is a helper for accessing values in the [attrs] map. It delegates
-  /// the lookup to the [gato.get] function, which provides a convenient way to
-  /// retrieve nested values from a map.
+  /// This method is a helper for accessing values in the [attrs] map.
+  /// It delegates the lookup to the [get] method, which provides
+  /// a convenient way to retrieve nested values from a map.
+  /// Returns `null` if any key in [path] is missing or has a `null` value.
   dynamic operator [](String path) {
     return get(path);
   }
@@ -83,10 +82,15 @@ abstract class Drop {
 
   /// Retrieves the value associated with the given [path] from the [attrs] map.
   ///
-  /// This method is a helper for accessing values in the [attrs] map. It delegates
-  /// the lookup to the [gato.get] function, which provides a convenient way to
-  /// retrieve nested values from a map.
+  /// This method is a helper for accessing values in the [attrs] map.
+  /// It uses dot notation to retrieve nested values from a map.
+  /// Returns `null` if any key in [path] is missing or has a `null` value.
   dynamic get(String path) {
-    return gato.get(attrs, path);
+    dynamic value = attrs;
+    for (final key in path.split('.')) {
+      value = value[key];
+      if (value == null) return null;
+    }
+    return value;
   }
 }
