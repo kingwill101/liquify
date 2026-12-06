@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:liquify/liquify.dart';
 import 'package:test/test.dart';
 
-import '../web/builtin_examples.dart';
+import '../web/playground/builtin_examples.dart';
 
 void main() {
   group('playground built-in examples', () {

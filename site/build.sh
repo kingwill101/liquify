@@ -2,15 +2,15 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
-dart pub get
-dart analyze
-dart run jaspr_cli:jaspr build
+dart run jaspr_cli:jaspr build --verbose
 
-output=../../../pkgs/liquify_pages/docs
+output="$PWD/build/pages/liquify"
+rm -rf "$output"
+mkdir -p "$output/docs"
 cd build/jaspr
-mkdir -p "$output"
-cp styles.css "$output/"
+cp -R playground/. "$output/"
+cp styles.css "$output/docs/"
 while IFS= read -r -d '' page; do
-  mkdir -p "$output/$(dirname "$page")"
-  cp "$page" "$output/$page"
-done < <(find . -name packages -prune -o -name .dart_tool -prune -o -name index.html -type f -print0)
+  mkdir -p "$output/docs/$(dirname "$page")"
+  cp "$page" "$output/docs/$page"
+done < <(find . \( -name packages -o -name .dart_tool -o -path ./playground \) -prune -o -type f -name index.html -print0)
