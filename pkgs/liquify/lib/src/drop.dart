@@ -1,15 +1,13 @@
 import 'package:gato/gato.dart' as gato;
 
 extension SymbolExtension on Symbol {
-  /// Retrieves the name of the Symbol without the "Symbol(\"" prefix and the trailing "\"".
+  /// Retrieves the name of the Symbol without the `Symbol("` prefix and `")` suffix.
   ///
   /// This extension method is defined on the Symbol type to provide a convenient way to get the
   /// name of a Symbol without the boilerplate of string manipulation.
   String get name {
-    var name = toString();
-    return toString()
-        .replaceRange(name.length - 2, name.length, '')
-        .replaceAll("Symbol(\"", '');
+    final text = toString();
+    return text.substring('Symbol("'.length, text.length - '")'.length);
   }
 }
 
@@ -44,8 +42,11 @@ abstract class Drop {
   /// If neither of the above conditions are met, the [liquidMethodMissing] method is called
   /// to handle the missing method.
   dynamic call(Symbol attr) {
-    if (get(attr.name) != null) return get(attr.name);
-    if (invokable.isNotEmpty && invokable.contains(attr)) {
+    if (get(attr.name) case final value?) {
+      return value;
+    }
+
+    if (invokable.contains(attr)) {
       return invoke(attr);
     }
 

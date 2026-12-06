@@ -6,7 +6,18 @@ void main() {
     'name': PersonDrop(firstName: "John", lastName: "Jones"),
   };
 
+  test('Symbol.name strips only the outer delimiters', () {
+    for (final name in ['', '[]=', 'person.name', 'beforeSymbol("after']) {
+      expect(Symbol(name).name, name);
+    }
+  });
+
   group('Drop', () {
+    test('call returns the attribute named by the symbol', () {
+      final address = AddressDrop();
+      expect(address(#country), 'U.S.A');
+    });
+
     test('properties', () async {
       expect(
         Template.parse('{{ name.lastName }}', data: data).render(),
