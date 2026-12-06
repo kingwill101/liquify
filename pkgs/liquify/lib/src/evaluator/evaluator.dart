@@ -12,8 +12,6 @@ import '../visitor.dart';
 
 part 'buffer.dart';
 part 'evaluate.dart';
-part 'visit.dart';
-part 'visit_async.dart';
 
 /// Evaluates Liquid templates by traversing and executing AST nodes.
 ///

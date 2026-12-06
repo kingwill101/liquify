@@ -1,5 +1,4 @@
 import 'package:liquify/src/tag.dart';
-import 'package:liquify/src/tag_registry.dart';
 
 class LiquidTag extends AbstractTag with CustomTagParser, AsyncTag {
   LiquidTag(super.content, super.filters);
@@ -44,11 +43,11 @@ class LiquidTag extends AbstractTag with CustomTagParser, AsyncTag {
             any().starLazy(end).flatten() &
             end)
         .map((values) {
-          return Tag("liquid", liquidTagContents(values[2], TagRegistry.tags));
+          return Tag("liquid", liquidTagContents(values[2]));
         });
   }
 
-  List<ASTNode> liquidTagContents(String content, List<String> tagRegistry) {
+  List<ASTNode> liquidTagContents(String content) {
     if (content.contains('\r') && !content.contains('\n')) {
       throw Exception('Liquid tag does not support CR-only line endings.');
     }

@@ -46,24 +46,6 @@ class TemplateAnalyzer {
   /// explicitly provided template content through [initialNodes].
   TemplateAnalyzer([this.root]);
 
-  /// Clears all cached analysis results.
-  ///
-  /// Call this when template files have been modified and need re-analysis.
-  void clearCache() {
-    _structureCache.clear();
-    _parseCache.clear();
-  }
-
-  /// Clears cached analysis for a specific template.
-  ///
-  /// Also clears cache for any templates that depend on it (children).
-  void invalidateTemplate(String templatePath) {
-    _structureCache.remove(templatePath);
-    _parseCache.remove(templatePath);
-    // Note: We don't track dependencies, so we can't invalidate children
-    // For full invalidation, use clearCache()
-  }
-
   /// Analyzes a template and yields analysis results as they become available.
   ///
   /// This method processes a template and its inheritance chain, building a complete
@@ -354,76 +336,5 @@ class TemplateAnalyzer {
     logger.info('[Analyzer] Completed structure for $templatePath');
     logger.info('[Analyzer] Blocks: ${localBlocks.keys.join(', ')}');
     yield structure;
-  }
-
-  /// Builds a hierarchical tree representation of the template's block structure.
-  ///
-  /// This method takes a template path and returns a nested map structure that
-  /// represents the template's blocks and their relationships. The tree preserves
-  /// the dot notation hierarchy of nested blocks.
-  ///
-  /// Parameters:
-  /// * [templatePath] - The path to the template to analyze
-  ///
-  /// Returns a [Map] where:
-  /// * Keys are block names
-  /// * Values are maps containing block information including:
-  ///   * source: The template where the block is defined
-  ///   * isOverride: Whether the block overrides a parent block
-  ///   * hasSuperCall: Whether the block calls super()
-  ///   * children: Nested blocks within this block
-  ///
-  /// Example:
-  /// ```dart
-  /// final tree = analyzer.buildResolvedTree('template.liquid');
-  /// print(tree['header']['children']['navigation']);
-  /// ```
-  Map<String, dynamic> buildResolvedTree(String templatePath) {
-    final analysis = analyzeTemplate(templatePath).last;
-    final structure = analysis.structures[templatePath];
-    if (structure == null) {
-      throw Exception('Template structure not found for $templatePath');
-    }
-    final nestedTree = _nestByDotNotation(structure.blocks);
-    logger.info(
-      "[Analyzer][buildResolvedTree] Final nested tree produced: $nestedTree",
-    );
-    return nestedTree;
-  }
-
-  /// Internal helper that converts a flat map of blocks with dot notation keys
-  /// into a nested tree structure.
-  ///
-  /// This method takes block names like "header.navigation.menu" and creates
-  /// a nested structure: header -> navigation -> menu.
-  ///
-  /// Parameters:
-  /// * [flatMap] - The flat map of blocks using dot notation keys
-  ///
-  /// Returns a nested [Map] structure preserving the block hierarchy.
-  Map<String, dynamic> _nestByDotNotation(Map<String, BlockInfo> flatMap) {
-    final Map<String, dynamic> root = {};
-    flatMap.forEach((dottedKey, blockInfo) {
-      final parts = dottedKey.split('.');
-      Map<String, dynamic> current = root;
-      for (int i = 0; i < parts.length; i++) {
-        final segment = parts[i];
-        current.putIfAbsent(segment, () => <String, dynamic>{});
-        if (i == parts.length - 1) {
-          current[segment] = {
-            'source': blockInfo.source,
-            'isOverride': blockInfo.isOverride,
-            'hasSuperCall': blockInfo.hasSuperCall,
-            'children': <String, dynamic>{},
-          };
-        } else {
-          current[segment].putIfAbsent('children', () => <String, dynamic>{});
-          current = Map<String, dynamic>.from(
-            current[segment]['children'] as Map,
-          );
-        }
-      }
-    });
-    return root;
   }
 }

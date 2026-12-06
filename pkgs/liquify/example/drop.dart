@@ -60,7 +60,7 @@ class ProductDrop extends Drop {
   List<Symbol> get invokable => [...super.invokable, #is_expensive];
 
   @override
-  invoke(Symbol symbol, [List<dynamic>? args]) {
+  invoke(Symbol symbol) {
     switch (symbol) {
       case #is_expensive:
         return price > 500 ? 'Yes' : 'No';

@@ -84,9 +84,6 @@ FilterFunction uriEscape =
       ).replaceAll('%5B', '[').replaceAll('%5D', ']');
     };
 
-/// Enum representing different modes for the slugify filter.
-enum SlugifyMode { raw, defaultMode, pretty, ascii, latin, none }
-
 /// Converts a string into a URL slug.
 ///
 /// Usage: {{ value | slugify: [mode], [cased] }}

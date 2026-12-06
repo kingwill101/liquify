@@ -10,91 +10,6 @@ final resolverLogger = Logger('Resolver');
 Map<String, BlockInfo>? _lastOverridesMap;
 Map<String, String>? _lastNestedLookup;
 
-/// Recursive helper to merge a single AST node.
-/// - If the node is a block tag, attempt to replace it with the resolved content.
-/// - Otherwise, process its children (body and content) recursively.
-List<ASTNode> _mergeNode(ASTNode node, TemplateStructure structure) {
-  if (node is Tag && node.name == 'block') {
-    final blockName = _getBlockName(node);
-    resolverLogger.info(
-      "[_mergeNode] Processing block tag with name: $blockName",
-    );
-
-    if (blockName == null) {
-      resolverLogger.info(
-        "[_mergeNode] Block name is null, returning original node",
-      );
-      return [node];
-    }
-
-    // Use optimized block lookup
-    final resolvedBlocks = structure.resolvedBlocks;
-    BlockInfo? block = _findBlockInResolved(blockName, resolvedBlocks);
-    resolverLogger.info(
-      "[_mergeNode] Block lookup for '$blockName': ${block != null ? 'found' : 'not found'}",
-    );
-
-    // If we found a block (either direct or nested)
-    if (block != null && block.content != null) {
-      resolverLogger.info(
-        "[_mergeNode] Found block override: isOverride=${block.isOverride}, hasSuperCall=${block.hasSuperCall}",
-      );
-
-      // If this is an override with super call, process it
-      if (block.hasSuperCall) {
-        resolverLogger.info(
-          "[_mergeNode] Processing super call for block: $blockName",
-        );
-        return _processSuperCall(node, block, structure);
-      }
-
-      // If this is an override, use its content
-      if (block.isOverride) {
-        resolverLogger.info(
-          "[_mergeNode] Using override content for block: $blockName",
-        );
-        return block.content!;
-      }
-    }
-
-    resolverLogger.info(
-      "[_mergeNode] No override found or not an override, processing block body",
-    );
-    return node.body.expand((n) => _mergeNode(n, structure)).toList();
-  }
-
-  // For non-block nodes, recursively process children
-  if (node is Tag) {
-    resolverLogger.info("[_mergeNode] Processing non-block tag: ${node.name}");
-    final newContent = node.content
-        .expand((n) => _mergeNode(n, structure))
-        .toList();
-    final newBody = node.body.expand((n) => _mergeNode(n, structure)).toList();
-    return [Tag(node.name, newContent, body: newBody)];
-  }
-
-  return [node];
-}
-
-/// Optimized block lookup - tries direct match first, then nested lookup.
-BlockInfo? _findBlockInResolved(
-  String blockName,
-  Map<String, BlockInfo> resolvedBlocks,
-) {
-  // Direct lookup (O(1))
-  var block = resolvedBlocks[blockName];
-  if (block != null) return block;
-
-  // Build nested lookup and try
-  var nestedLookup = _getOrBuildNestedLookup(resolvedBlocks);
-  var fullName = nestedLookup[blockName];
-  if (fullName != null) {
-    return resolvedBlocks[fullName];
-  }
-
-  return null;
-}
-
 String? _getBlockName(Tag blockTag) {
   final name = blockTag.content.firstWhere(
     (n) => n is Identifier,
@@ -102,35 +17,6 @@ String? _getBlockName(Tag blockTag) {
   );
   if (name is! Identifier) return null;
   return name.name;
-}
-
-List<ASTNode> _processSuperCall(
-  Tag node,
-  BlockInfo block,
-  TemplateStructure structure,
-) {
-  if (structure.parent == null) {
-    return [];
-  }
-
-  // Get the block name without any parent prefixes
-  final blockName = block.name.split('.').last;
-
-  // Use optimized block lookup
-  final parentResolvedBlocks = structure.parent!.resolvedBlocks;
-  BlockInfo? parentBlock = _findBlockInResolved(
-    blockName,
-    parentResolvedBlocks,
-  );
-
-  if (parentBlock == null || parentBlock.content == null) {
-    return [];
-  }
-
-  // Process the parent's content recursively
-  return parentBlock.content!
-      .expand((n) => _mergeNode(n, structure.parent!))
-      .toList();
 }
 
 List<ASTNode> buildCompleteMergedAst(
@@ -168,11 +54,7 @@ List<ASTNode> buildCompleteMergedAst(
   resolverLogger.info(
     'Available overrides: ${currentOverrides.keys.join(', ')}',
   );
-  baseNodes = _processNodesWithOverrides(
-    baseNodes,
-    chain.last,
-    currentOverrides,
-  );
+  baseNodes = _processNodesWithOverrides(baseNodes, currentOverrides);
   resolverLogger.endScope();
 
   resolverLogger.endScope('AST building completed');
@@ -181,7 +63,6 @@ List<ASTNode> buildCompleteMergedAst(
 
 List<ASTNode> _processNodesWithOverrides(
   List<ASTNode> nodes,
-  TemplateStructure structure,
   Map<String, BlockInfo> overrides,
 ) {
   List<ASTNode> result = [];
@@ -210,17 +91,13 @@ List<ASTNode> _processNodesWithOverrides(
               // For super() calls, process parent's content recursively
               for (var parentNode in override.parent!.content ?? []) {
                 processedContent.addAll(
-                  _processNodesWithOverrides(
-                    [parentNode],
-                    structure,
-                    overrides,
-                  ),
+                  _processNodesWithOverrides([parentNode], overrides),
                 );
               }
             } else {
               // For other nodes, process them recursively
               processedContent.addAll(
-                _processNodesWithOverrides([contentNode], structure, overrides),
+                _processNodesWithOverrides([contentNode], overrides),
               );
             }
           }
@@ -231,9 +108,7 @@ List<ASTNode> _processNodesWithOverrides(
           // No override found - process the block's body recursively
           result.addAll(
             node.body
-                .expand(
-                  (n) => _processNodesWithOverrides([n], structure, overrides),
-                )
+                .expand((n) => _processNodesWithOverrides([n], overrides))
                 .toList(),
           );
         }
@@ -243,10 +118,10 @@ List<ASTNode> _processNodesWithOverrides(
       resolverLogger.startScope('Processing non-block tag: ${node.name}');
       // Process other tags recursively
       final processedContent = node.content
-          .expand((n) => _processNodesWithOverrides([n], structure, overrides))
+          .expand((n) => _processNodesWithOverrides([n], overrides))
           .toList();
       final processedBody = node.body
-          .expand((n) => _processNodesWithOverrides([n], structure, overrides))
+          .expand((n) => _processNodesWithOverrides([n], overrides))
           .toList();
       result.add(Tag(node.name, processedContent, body: processedBody));
       resolverLogger.endScope();

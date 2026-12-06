@@ -14,30 +14,6 @@ final _goldenRecorder = _GoldenRecorder();
 /// Normalize line endings to LF for cross-platform compatibility.
 String _normalizeLineEndings(String value) => value.replaceAll('\r\n', '\n');
 
-Directory get goldenDir => _goldenRecorder.dir;
-
-File goldenFile(String name) => File('${goldenDir.path}/$name.golden');
-
-bool get updatingGoldens => _goldenRecorder.updating;
-
-String readOrUpdateGolden(String name, String actual) {
-  if (_kIsBrowser) return _normalizeLineEndings(actual);
-  final file = goldenFile(name);
-  final normalizedActual = _normalizeLineEndings(actual);
-  if (updatingGoldens) {
-    goldenDir.createSync(recursive: true);
-    file.writeAsStringSync(normalizedActual);
-    return normalizedActual;
-  }
-  t.expect(
-    file.existsSync(),
-    t.isTrue,
-    reason:
-        'Missing golden file: ${file.path}. Run with UPDATE_GOLDENS=1 to create it.',
-  );
-  return _normalizeLineEndings(file.readAsStringSync());
-}
-
 @isTestGroup
 void group(
   String description,
@@ -121,10 +97,6 @@ class _GoldenRecorder {
   final Directory _dir;
   final bool _update = Platform.environment['UPDATE_GOLDENS'] == '1';
   final bool _skip = Platform.environment['SKIP_GOLDENS'] == '1';
-
-  Directory get dir => _dir;
-  bool get updating => _update;
-  bool get skipping => _skip;
 
   static Directory _resolveGoldenDir() {
     final override = Platform.environment['GOLDEN_DIR'];
