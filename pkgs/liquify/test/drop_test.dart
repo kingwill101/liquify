@@ -7,6 +7,27 @@ void main() {
   };
 
   group('Drop', () {
+    test('looks up dotted paths through maps and drops', () {
+      final drop = _TestDrop()
+        ..attrs = {
+          'person': {'address': AddressDrop(), 'active': false},
+        };
+
+      expect(drop.get('person.address.country'), 'U.S.A');
+      expect(drop['person.active'], isFalse);
+    });
+
+    test('returns null for missing and null path segments', () {
+      final drop = _TestDrop()
+        ..attrs = {
+          'person': {'address': null},
+        };
+
+      expect(drop['person.country'], isNull);
+      expect(drop['missing.country'], isNull);
+      expect(drop['person.address.country'], isNull);
+    });
+
     test('properties', () async {
       expect(
         Template.parse('{{ name.lastName }}', data: data).render(),
@@ -30,6 +51,8 @@ void main() {
     });
   });
 }
+
+class _TestDrop extends Drop {}
 
 class AddressDrop extends Drop {
   @override
