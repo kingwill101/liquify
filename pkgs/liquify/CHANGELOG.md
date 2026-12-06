@@ -1,3 +1,7 @@
+## 2.0.0-wip.3
+
+- Remove unused dependencies on `html`, `html_unescape`, `d4_time_format`, `args`, and `web`.
+
 ## 2.0.0-wip.2
 
 - Rebuild the playground in Jaspr with syntax highlighting and shareable workspace links.
