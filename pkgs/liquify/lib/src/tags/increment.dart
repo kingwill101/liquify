@@ -14,11 +14,7 @@ class IncrementTag extends AbstractTag with AsyncTag {
     return 'counter:${(content.first as Identifier).name}';
   }
 
-  Future<dynamic> _evaluateIncrement(
-    Evaluator evaluator,
-    Buffer buffer, {
-    bool isAsync = false,
-  }) async {
+  Future<dynamic> _evaluateIncrement(Evaluator evaluator, Buffer buffer) async {
     final stateKey = _getStateKey();
     final currentValue = evaluator.context.getVariable(stateKey) ?? 0;
     buffer.write(currentValue);
@@ -27,7 +23,7 @@ class IncrementTag extends AbstractTag with AsyncTag {
 
   @override
   dynamic evaluateWithContext(Evaluator evaluator, Buffer buffer) {
-    return _evaluateIncrement(evaluator, buffer, isAsync: false);
+    return _evaluateIncrement(evaluator, buffer);
   }
 
   @override
@@ -35,6 +31,6 @@ class IncrementTag extends AbstractTag with AsyncTag {
     Evaluator evaluator,
     Buffer buffer,
   ) async {
-    return _evaluateIncrement(evaluator, buffer, isAsync: true);
+    return _evaluateIncrement(evaluator, buffer);
   }
 }

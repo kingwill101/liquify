@@ -78,9 +78,6 @@ class TemplateStructure {
     return current;
   }
 
-  /// Returns true if this template has any blocks
-  bool get hasBlocks => blocks.isNotEmpty;
-
   /// Returns the inheritance chain from root to leaf.
   ///
   /// Results are cached for performance - subsequent calls return
@@ -100,15 +97,6 @@ class TemplateStructure {
     _inheritanceChainCache[this] = cached;
     return cached;
   }
-
-  /// Returns the names of all blocks in this template
-  Set<String> get blockNames => blocks.keys.toSet();
-
-  /// Returns true if this template has a block with the given name
-  bool hasBlock(String name) => blocks.containsKey(name);
-
-  /// Gets the block info for a given block name
-  BlockInfo? getBlock(String name) => blocks[name];
 
   /// Adds a block to this template's structure.
   ///
@@ -296,37 +284,6 @@ class TemplateStructure {
 
     _allBlockNamesCache[this] = names;
     return names;
-  }
-
-  /// Finds a block by its fully qualified name.
-  ///
-  /// This method can find both top-level and nested blocks using
-  /// dot notation (e.g., "header.navigation").
-  ///
-  /// Parameters:
-  /// * [name] - The fully qualified block name to find
-  ///
-  /// Returns the [BlockInfo] for the found block, or null if not found.
-  ///
-  /// Example:
-  /// ```dart
-  /// final navBlock = structure.findBlock('header.navigation');
-  /// if (navBlock != null) {
-  ///   print('Navigation defined in: ${navBlock.source}');
-  /// }
-  /// ```
-  BlockInfo? findBlock(String name) {
-    var parts = name.split('.');
-    var container = blocks;
-    BlockInfo? result;
-    for (var part in parts) {
-      result = container[part];
-      if (result == null) {
-        return null;
-      }
-      container = result.nestedBlocks;
-    }
-    return result;
   }
 
   /// Checks if this template or any of its parents has a block.

@@ -8,10 +8,6 @@ class AssignTag extends AbstractTag with AsyncTag {
 
   Assignment? get assignment => content.whereType<Assignment>().firstOrNull;
 
-  bool assignmentIsVariable() => assignment?.variable is Identifier;
-
-  Identifier get variable => assignment?.variable as Identifier;
-
   FilteredExpression? get filteredAssignment {
     for (final expr in content.whereType<FilteredExpression>()) {
       if (expr.expression is Assignment) {
