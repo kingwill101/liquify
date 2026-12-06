@@ -7,12 +7,20 @@ dependencies:
   highlight: ^0.7.0
   jaspr: ^0.23.5
   jaspr_content: ^0.5.4
+  liquify: any
+  web: ^1.1.1
 
 dev_dependencies:
   build_runner: ^2.15.0
-  build_web_compilers: ^4.8.0
+  build_web_compilers: ^4.8.5
   jaspr_builder: ^0.23.5
   jaspr_cli: ^0.23.5
+  test: ^1.31.1
+
+dependency_overrides:
+  # jaspr_content requests hosted Liquify 1.x. Build the site against this checkout.
+  liquify:
+    path: ../pkgs/liquify
 
 jaspr:
   mode: static

@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: pkgs/liquify
+        working-directory: site
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,33 +35,33 @@ jobs:
       - name: Install dependencies
         run: dart pub get
 
-      - name: Analyze Jaspr playground
-        run: dart analyze web
+      - name: Analyze site
+        run: dart analyze
 
-      - name: Build Jaspr playground
-        run: dart run build_runner build --release -o web:../liquify_pages
+      - name: Test playground examples
+        run: dart test
 
-      - name: Build documentation
-        working-directory: .
-        run: bash site/build.sh
+      - name: Build playground and documentation
+        run: bash build.sh
 
       - name: Verify static site
         run: |
-          test -s ../liquify_pages/index.html
-          test -s ../liquify_pages/styles.css
-          test -s ../liquify_pages/main.dart.js
-          test -s ../liquify_pages/theme.css
-          test -s ../liquify_pages/theme.js
-          test -s ../liquify_pages/docs_examples.dart.js
-          test -s ../liquify_pages/docs/index.html
-          test -s ../liquify_pages/docs/tags/layout/index.html
-          test -s ../liquify_pages/docs/styles.css
+          cd build/pages/liquify
+          test -s index.html
+          test -s styles.css
+          test -s main.dart.js
+          test -s theme.css
+          test -s theme.js
+          test -s docs_examples.dart.js
+          test -s docs/index.html
+          test -s docs/tags/layout/index.html
+          test -s docs/styles.css
 
       - name: Upload Pages artifact
         if: success()
         uses: actions/upload-pages-artifact@v3
         with:
-          path: pkgs/liquify_pages
+          path: site/build/pages/liquify
 
   deploy-pages:
     needs: build-web

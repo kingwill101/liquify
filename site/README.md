@@ -1,17 +1,16 @@
-# Liquify documentation site
+# Liquify playground and documentation
 
-The static Jaspr Content build reads the Markdown in `pkgs/liquify/doc`.
-The docs and playground use the same GitHub Pages base path.
+The site builds the browser playground and
+inline example editor from `site/web/playground`.
+Jaspr Content generates the documentation from
+the Markdown in `pkgs/liquify/doc`.
 
 Use Dart 3.13 for the site build. From the repository root:
 
 ```sh
-(cd pkgs/liquify && dart pub get && dart run build_runner build --release -o web:../liquify_pages)
+dart pub get --directory=site
 bash site/build.sh
-preview=$(mktemp -d)
-mkdir -p "$preview/liquify"
-cp -R pkgs/liquify_pages/. "$preview/liquify/"
-python3 -m http.server 8083 --bind 127.0.0.1 --directory "$preview"
+dart run dhttpd@ --path site/build/pages --host 127.0.0.1 --port 8083
 ```
 
 Open `http://127.0.0.1:8083/liquify/docs/` for the documentation or

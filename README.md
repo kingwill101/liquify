@@ -83,13 +83,13 @@ This project is licensed under the [MIT License](pkgs/liquify/LICENSE).
 
 ## Playground development
 
-From `pkgs/liquify`, build the client-mode Jaspr playground with:
+From the repository root, build the playground and documentation with Dart 3.13.
 
 ```sh
-dart pub get
-dart run build_runner build --release -o web:../liquify_pages
+dart pub get --directory=site
+bash site/build.sh
 ```
 
-The static site is written to `pkgs/liquify_pages`. See the [site build guide](site/README.md)
-to build the docs and preview both locally. The Web Build workflow deploys
-both to GitHub Pages on pushes to `master`.
+The build writes the GitHub Pages artifact to `site/build/pages/liquify`.
+The [site build guide](site/README.md) explains how to preview it locally.
+The Web Build workflow deploys it on pushes to `master`.
