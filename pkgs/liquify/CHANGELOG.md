@@ -1,3 +1,25 @@
+## 2.0.0-wip.3
+
+### Breaking Changes
+
+- Remove `FSystemRoot`. Use `FileSystemRoot` instead, which now takes a typed `FileSystem` on the web too.
+- Replace the `base` parameter of `FileSystemRoot` with the `FileSystemRoot.fromDirectory` constructor. Change `FileSystemRoot(path, fileSystem: fs, base: dir)` to `FileSystemRoot.fromDirectory(dir)`.
+- Rename `FileSystemRoot.baseDir` to `baseDirectory`, and `Source.file` to `uri`.
+- Remove `Source.root`. Change `Source(uri, content, root)` to `Source(uri, content)`.
+- Mark `Source`, `MapRoot`, and `FileSystemRoot` as `final`. To load templates from another source, extend `Root` instead.
+- `FileSystemRoot` now treats absolute paths, and paths that climb out of its base directory with `..`, as missing, instead of loading them from anywhere on the file system. To load a template by its absolute path, make the path relative to `baseDirectory` first.
+- For a path without an extension, such as `header`, `FileSystemRoot` now tries the path itself before appending extensions, like `MapRoot`.
+- `FileSystemRoot` now makes its base directory absolute when it's created, so later changes to the working directory don't affect it. `baseDirectory` and `Source.uri` are now always absolute.
+- `MapRoot` and `FileSystemRoot` now treat a path that can only name a directory, such as `''`, `partials/`, or `partials/..`, as missing.
+- `MapRoot` and `FileSystemRoot` now throw an `ArgumentError` for an invalid extension, such as `liquid` or `.`, and copy the `extensions` list.
+- The `render`, `include`, and `layout` tags now throw a `StateError` when no `Root` is set, instead of a generic `Exception`.
+
+### Bug Fixes
+
+- Templates from `Liquid.parse`, `renderString`, and `renderStringAsync` now load partials from the `Liquid` root, like those from `parseFile`.
+- A synchronous `render()` now throws errors from `layout` tags instead of reporting them as uncaught asynchronous errors.
+- `MapRoot` now appends extensions to names that start with a `.`, such as `.header`, like `FileSystemRoot`.
+
 ## 2.0.0-wip.2
 
 - Rebuild the playground in Jaspr with syntax highlighting and shareable workspace links.

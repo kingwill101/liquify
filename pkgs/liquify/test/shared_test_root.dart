@@ -1,20 +1,14 @@
-import 'package:liquify/src/fs.dart';
+import 'package:liquify/liquify.dart';
 
-class TestRoot implements Root {
+/// A root of in-memory templates that tests can add to with [addFile].
+class TestRoot extends Root {
   final Map<String, String> files = {};
-
-  @override
-  Future<Source> resolveAsync(String path) async {
-    final content = files[path];
-    if (content == null) throw Exception('File not found: $path');
-    return Source(Uri.parse(path), content, this);
-  }
 
   @override
   Source resolve(String path) {
     final content = files[path];
-    if (content == null) throw Exception('File not found: $path');
-    return Source(Uri.parse(path), content, this);
+    if (content == null) throw TemplateNotFoundException(path);
+    return Source(Uri.parse(path), content);
   }
 
   void addFile(String path, String content) {

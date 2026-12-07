@@ -1,7 +1,6 @@
 import 'package:file/memory.dart';
-import 'package:liquify/src/context.dart';
 import 'package:liquify/src/evaluator.dart';
-import 'package:liquify/src/fs.dart';
+import 'package:liquify/liquify.dart';
 import 'package:test/test.dart';
 import '../support/shared.dart';
 

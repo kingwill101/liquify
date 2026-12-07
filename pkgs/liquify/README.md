@@ -159,16 +159,20 @@ print(template.render()); // Output: Hello World!
 
 ### Custom Template Resolution
 
-Implement the `Root` class for custom template sources:
+Extend the `Root` class to load templates from other sources:
 
 ```dart
 class DatabaseRoot extends Root {
   @override
-  Future<String?> resolveAsync(String path) async {
-    return await database.getTemplate(path);
+  Source resolve(String path) {
+    final content = database.getTemplate(path);
+    if (content == null) throw TemplateNotFoundException(path);
+    return Source(null, content);
   }
 }
 ```
+
+If your source can load templates asynchronously, override `resolveAsync` too.
 
 ## Security and Isolation
 

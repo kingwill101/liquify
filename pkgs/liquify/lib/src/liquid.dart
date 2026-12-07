@@ -2,7 +2,7 @@ import 'package:liquify/src/ast.dart';
 import 'package:liquify/src/config.dart';
 import 'package:liquify/src/context.dart';
 import 'package:liquify/src/evaluator.dart';
-import 'package:liquify/src/fs.dart';
+import 'package:liquify/src/roots/root.dart';
 import 'package:liquify/src/grammar/grammar.dart';
 import 'package:liquify/src/registry.dart';
 import 'package:liquify/src/buffer.dart';
@@ -63,7 +63,7 @@ import 'package:petitparser/petitparser.dart';
 /// ## File-Based Templates
 ///
 /// ```dart
-/// final liquid = Liquid(root: Root.fs('/templates'));
+/// final liquid = Liquid(root: FileSystemRoot('/templates'));
 /// final template = liquid.parseFile('greeting.liquid');
 /// final result = template.render({'name': 'World'});
 /// ```
@@ -86,7 +86,10 @@ class Liquid {
   /// The configuration for this Liquid instance.
   final LiquidConfig config;
 
-  /// Optional file system root for resolving templates.
+  /// The root that templates are loaded from, if any.
+  ///
+  /// Used by [parseFile], and by tags such as `render`, `include`,
+  /// and `layout` in every template that this instance parses.
   final Root? root;
 
   // Cached parser for this configuration
@@ -96,7 +99,8 @@ class Liquid {
   /// Creates a new [Liquid] instance with the given configuration.
   ///
   /// If [config] is not provided, standard Liquid delimiters are used.
-  /// If [root] is provided, it will be used to resolve file-based templates.
+  /// If [root] is provided, it's used to load templates,
+  /// both for [parseFile] and for tags such as `render`.
   Liquid({this.config = const LiquidConfig(), this.root});
 
   /// Creates a [Liquid] instance with custom delimiters.
@@ -159,18 +163,21 @@ class Liquid {
     );
   }
 
-  /// Parses a template from a file.
+  /// Parses the template at [filename], loaded from [fileRoot] if provided,
+  /// otherwise from [root].
   ///
-  /// Requires a [Root] to be configured either in the constructor or passed
-  /// as a parameter.
+  /// Tags such as `render` in the template load from the same root.
   ///
-  /// Throws [StateError] if no root is configured.
-  /// Throws [TemplateNotFoundException] if the file cannot be found.
+  /// Throws a [StateError] if no root is set.
+  /// If the file can't be found, the root decides what happens.
+  /// For example, `MapRoot` and `FileSystemRoot` throw a
+  /// [TemplateNotFoundException] only if created with `throwOnMissing: true`.
   LiquidTemplate parseFile(String filename, [Root? fileRoot]) {
     final resolvedRoot = fileRoot ?? root;
     if (resolvedRoot == null) {
       throw StateError(
-        'No Root configured. Pass a Root to parseFile() or configure one in the Liquid constructor.',
+        'Can\'t load "$filename" because no Root is set. '
+        'Pass a root to parseFile or the Liquid constructor.',
       );
     }
 
@@ -266,6 +273,9 @@ class Liquid {
 class LiquidTemplate {
   final List<ASTNode> _nodes;
   final Liquid _liquid;
+
+  /// The root passed to [Liquid.parseFile], if any,
+  /// which takes priority over [Liquid.root].
   Root? _root;
 
   LiquidTemplate._(this._nodes, this._liquid);
@@ -336,8 +346,8 @@ class LiquidTemplate {
     // Set the config so tags can use it for re-parsing
     env.setConfig(_liquid.config);
 
-    if (_root != null) {
-      env.setRoot(_root);
+    if (_root ?? _liquid.root case final root?) {
+      env.setRoot(root);
     }
 
     if (environmentSetup != null) {

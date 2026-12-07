@@ -1,6 +1,5 @@
 import 'package:liquify/parser.dart' as parser;
 import 'package:liquify/parser.dart';
-import 'package:liquify/src/fs.dart';
 import 'package:liquify/src/render_target.dart';
 
 /// A compiled Liquid template that can be rendered with data.

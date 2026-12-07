@@ -1,9 +1,8 @@
-import 'package:liquify/src/config.dart';
-import 'package:liquify/src/fs.dart';
-
-import 'filter_registry.dart';
-import 'tag_registry.dart';
 import 'ast.dart';
+import 'config.dart';
+import 'filter_registry.dart';
+import 'roots/root.dart';
+import 'tag_registry.dart';
 import 'tags/tag.dart';
 
 /// Represents the execution environment for a code context.

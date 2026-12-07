@@ -91,11 +91,7 @@ extension Evaluation on Evaluator {
   }
 
   List<ASTNode> resolveAndParseTemplate(String templateName) {
-    final root = context.getRoot();
-    if (root == null) {
-      throw Exception('No root directory set for template resolution');
-    }
-
+    final root = context.getRoot() ?? (throw missingRootError(templateName));
     final source = root.resolve(templateName);
     return parseInput(source.content, config: context.config);
   }
@@ -103,10 +99,7 @@ extension Evaluation on Evaluator {
   Future<List<ASTNode>> resolveAndParseTemplateAsync(
     String templateName,
   ) async {
-    final root = context.getRoot();
-    if (root == null) {
-      throw Exception('No root directory set for template resolution');
-    }
+    final root = context.getRoot() ?? (throw missingRootError(templateName));
     final source = await root.resolveAsync(templateName);
     return parseInput(source.content, config: context.config);
   }

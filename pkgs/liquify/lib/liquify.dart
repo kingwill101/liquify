@@ -14,10 +14,10 @@
 ///    final template = Template.parse('Hello {{ name }}!', data: {'name': 'World'});
 ///    print(await template.renderAsync()); // Output: Hello World!
 ///
-///    // File-based template with custom root
+///    // Template loaded from a root
 ///    final root = MapRoot({'header.liquid': 'Welcome {{ user }}!'});
-///    final fileTemplate = Template.fromFile('header.liquid', root);+
-
+///    final fileTemplate = Template.fromFile('header.liquid', root);
+///
 ///    // Template with environment setup callback
 ///    final customTemplate = Template.parse(
 ///      'Hello {{ name | emphasize }}! {% custom_tag %}',
@@ -114,14 +114,14 @@
 ///
 /// 6. [Root]: File system abstraction for template resolution:
 ///    ```dart
-///    // Create an in-memory file system
-///    final root = MapRoot({
+///    // Load templates from an in-memory map
+///    final mapRoot = MapRoot({
 ///      'layout.liquid': '{% include "header.liquid" %}{{ content }}',
 ///      'header.liquid': 'Header: {{ title }}'
 ///    });
 ///
-///    // Or use the actual file system
-///    final root = Root.fs('/path/to/templates');
+///    // Or load templates from files under a directory
+///    final fileRoot = FileSystemRoot('/path/to/templates');
 ///    ```
 ///
 /// Advanced Usage Example with Layouts:
@@ -178,7 +178,7 @@
 /// - Sync and async rendering support
 /// - Template inheritance through layouts
 /// - Named block support with default content
-/// - File system abstraction for template resolution
+/// - Template loading from memory, files, or custom roots
 /// - Custom tags and filters (both sync and async)
 /// - **Environment-scoped filters and tags** for isolation and security
 /// - **Strict mode** for security sandboxing (blocks global registry access)
@@ -230,7 +230,9 @@
 /// documentation.
 library;
 
-export 'package:liquify/src/fs.dart';
+export 'package:liquify/src/roots/file_system_root.dart';
+export 'package:liquify/src/roots/map_root.dart';
+export 'package:liquify/src/roots/root.dart';
 export 'package:liquify/src/util.dart';
 export 'package:liquify/src/template.dart';
 export 'package:liquify/src/context.dart';

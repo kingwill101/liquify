@@ -1,7 +1,7 @@
 import 'package:file/memory.dart';
 import 'package:liquify/src/context.dart';
 import 'package:liquify/src/evaluator.dart';
-import 'package:liquify/src/fs.dart';
+import 'package:liquify/src/roots/file_system_root.dart';
 import '../support/shared.dart';
 import '../support/golden_harness.dart';
 

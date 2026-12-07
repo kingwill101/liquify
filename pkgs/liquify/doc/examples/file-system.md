@@ -17,7 +17,7 @@ The file system example showcases:
 import 'package:liquify/liquify.dart';
 
 void main() {
-  // Create a simple file system structure using MapRoot
+  // Create a simple file system structure using MapRoot.
   final fs = MapRoot({
     'resume.liquid': '''
 Name: {{ name }}
@@ -30,7 +30,7 @@ Experience:
     'list.liquid': '{% for item in items %}- {{ item }}\n{% endfor %}',
   });
 
-  // Create a context with some variables
+  // Create a context with some variables.
   final context = {
     'name': 'Alice Johnson',
     'skills': ['Dart', 'Flutter', 'Liquid'],
@@ -41,25 +41,25 @@ Experience:
     ],
   };
 
-  // Example 1: Render resume (which includes greeting and list)
+  // Example 1: Render resume (which includes greeting and list).
   print('Example 1: Render resume (including greeting and list)');
   final resumeTemplate = Template.fromFile('resume.liquid', fs, data: context);
   print(resumeTemplate.render());
 
-  // Example 2: Render greeting directly
+  // Example 2: Render greeting directly.
   print('\nExample 2: Render greeting directly');
   final greetingTemplate = Template.fromFile('greeting.liquid', fs,
       data: {'name': 'Bob', 'greeting': 'Good morning'});
   print(greetingTemplate.render());
 
-  // Example 3: Render list directly
+  // Example 3: Render list directly.
   print('\nExample 3: Render list directly');
   final listTemplate = Template.fromFile('list.liquid', fs, data: {
     'items': ['Item 1', 'Item 2', 'Item 3']
   });
   print(listTemplate.render());
 
-  // Example 4: Attempt to render non-existent file
+  // Example 4: Attempt to render non-existent file.
   print('\nExample 4: Attempt to render non-existent file');
   try {
     Template.fromFile('nonexistent.liquid', fs, data: context);
@@ -282,25 +282,30 @@ final fs = MapRoot({
 ### Using Actual Files
 
 ```dart
-import 'dart:io';
+// Resolve templates relative to the `templates` directory.
+final fs = FileSystemRoot('templates');
 
-// Create file system from actual directory
-final fs = FileSystemRoot(Directory('templates'));
-
-// Load template from file
+// Load template from file.
 final template = Template.fromFile('user/profile.liquid', fs);
 ```
 
-### Async File Loading
+### Async Rendering
+
+`renderAsync` loads partials from `render` and `include` tags
+through `Root.resolveAsync`:
 
 ```dart
-final template = await Template.fromFileAsync('large-template.liquid', fs);
-final result = await template.renderAsync(data: context);
+final template = Template.fromFile('large-template.liquid', fs, data: context);
+final result = await template.renderAsync();
 ```
 
 ## Error Handling Strategies
 
 ### Missing File Handling
+
+A missing template only throws if its root is
+created with `throwOnMissing: true`.
+Otherwise, it resolves to empty content.
 
 ```dart
 try {
@@ -319,14 +324,10 @@ try {
 try {
   final template = Template.fromFile('template.liquid', fs, data: context);
   print(template.render());
+} on TemplateNotFoundException catch (e) {
+  print('Template not found: ${e.path}');
 } catch (e) {
-  if (e is TemplateNotFoundException) {
-    print('Template file not found');
-  } else if (e is TemplateSyntaxException) {
-    print('Template syntax error: $e');
-  } else {
-    print('Unexpected error: $e');
-  }
+  print('Template error: $e');
 }
 ```
 
@@ -338,7 +339,7 @@ String renderTemplate(String path, Map<String, dynamic> data) {
     final template = Template.fromFile(path, fs, data: data);
     return template.render();
   } catch (e) {
-    // Log error and return fallback
+    // Log error and return fallback.
     print('Template error: $e');
     return 'Content temporarily unavailable';
   }
@@ -363,7 +364,7 @@ Template getCachedTemplate(String path) {
 ```dart
 class LazyTemplate {
   final String path;
-  final FileSystem fs;
+  final Root fs;
   Template? _template;
   
   LazyTemplate(this.path, this.fs);
@@ -378,7 +379,7 @@ class LazyTemplate {
 ### Precompilation
 
 ```dart
-// Precompile frequently used templates
+// Precompile frequently used templates.
 final commonTemplates = {
   'header': Template.fromFile('partials/header.liquid', fs),
   'footer': Template.fromFile('partials/footer.liquid', fs),
@@ -407,18 +408,18 @@ void testTemplateInclusion() {
 ### Integration Testing
 
 ```dart
-void testRealFileSystem() async {
+void testRealFileSystem() {
   final tempDir = Directory.systemTemp.createTempSync();
   
-  // Create test files
+  // Create test files.
   File('${tempDir.path}/test.liquid').writeAsStringSync('Hello {{ name }}');
   
-  final fs = FileSystemRoot(tempDir);
+  final fs = FileSystemRoot(tempDir.path);
   final template = Template.fromFile('test.liquid', fs, data: {'name': 'World'});
   
   assert(template.render() == 'Hello World');
   
-  // Cleanup
+  // Clean up.
   tempDir.deleteSync(recursive: true);
 }
 ```

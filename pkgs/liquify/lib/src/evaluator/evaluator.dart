@@ -3,6 +3,7 @@ import 'package:liquify/src/context.dart';
 import 'package:liquify/src/drop.dart';
 import 'package:liquify/src/filter_registry.dart';
 import 'package:liquify/src/liquid_number.dart';
+import 'package:liquify/src/roots/missing_root.dart';
 import 'package:liquify/src/tag_registry.dart';
 import 'package:liquify/src/util.dart';
 

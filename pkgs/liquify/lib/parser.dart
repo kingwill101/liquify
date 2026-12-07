@@ -104,3 +104,4 @@ export 'package:liquify/src/tag.dart';
 export 'package:liquify/src/tag_registry.dart';
 export 'package:liquify/src/context.dart';
 export 'package:liquify/src/config.dart';
+export 'package:liquify/src/roots/root.dart';
